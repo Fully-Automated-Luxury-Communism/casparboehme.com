@@ -60,6 +60,16 @@
   textarea:focus{border-bottom-color:var(--ink)}
   textarea::placeholder{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
 
+
+  .qa{padding:22px 0 0}
+  .q{font-style:italic;font-size:21px;line-height:1.25;letter-spacing:-.005em;text-wrap:balance;max-width:30ch}
+  .qa textarea{padding-top:10px}
+  .yn{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);margin:14px 0 2px}
+  .yn button{appearance:none;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:13px 0;
+    font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;-webkit-tap-highlight-color:transparent}
+  .yn button+button{border-left:1px solid var(--ink)}
+  .yn button.on{background:var(--ink);color:var(--paper)}
+
   /* Overall */
   .overall .head{border-bottom-color:var(--ink)}
   .big{display:flex;justify-content:space-between;padding:26px 0 18px;margin:0 -8px}
@@ -95,6 +105,8 @@
     <div class="row"><span class="label">Coffee</span><div class="stars" data-key="cafe_coffee"></div></div>
     <div class="row"><span class="label">Cake</span><div class="stars" data-key="cafe_cake"></div></div>
     <div class="row"><span class="label">Company</span><div class="stars" data-key="cafe_company"></div></div>
+    <div class="qa"><p class="q">Do you regret not taking the lap dance?</p><div class="yn" data-key="cafe_lap"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div></div>
+    <div class="qa"><p class="q">How could Caspar have improved his performance?</p><textarea data-key="cafe_improve" rows="1" placeholder="Answer"></textarea></div>
     <textarea data-key="cafe_note" rows="1" placeholder="Notes"></textarea>
   </section>
 
@@ -103,6 +115,8 @@
     <div class="row"><span class="label">Design</span><div class="stars" data-key="porz_design"></div></div>
     <div class="row"><span class="label">Craft</span><div class="stars" data-key="porz_craft"></div></div>
     <div class="row"><span class="label">Company</span><div class="stars" data-key="porz_company"></div></div>
+    <div class="qa"><p class="q">Should he have bought you something?</p><div class="yn" data-key="porz_buy"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div></div>
+    <div class="qa"><p class="q">If the date were a porcelain figure or a glass sculpture, what would it be?</p><textarea data-key="porz_figure" rows="1" placeholder="Answer"></textarea></div>
     <textarea data-key="porz_note" rows="1" placeholder="Notes"></textarea>
   </section>
 
@@ -111,6 +125,7 @@
     <div class="row"><span class="label">Broth</span><div class="stars" data-key="ramen_broth"></div></div>
     <div class="row"><span class="label">Noodles</span><div class="stars" data-key="ramen_noodles"></div></div>
     <div class="row"><span class="label">Company</span><div class="stars" data-key="ramen_company"></div></div>
+    <div class="qa"><p class="q">If Caspar had suggested making your own non-shrimp wontons at his place, would that feel too much like a pleaser?</p><div class="yn" data-key="ramen_pleaser"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div></div>
     <textarea data-key="ramen_note" rows="1" placeholder="Notes"></textarea>
   </section>
 
@@ -159,6 +174,14 @@
   });
   function grow(el){el.style.height='auto';el.style.height=el.scrollHeight+'px';}
 
+
+  document.querySelectorAll('.yn').forEach(function(box){
+    var key=box.dataset.key, bs=box.querySelectorAll('button');
+    function p(){bs.forEach(function(b){b.classList.toggle('on',state[key]===b.dataset.v);});}
+    bs.forEach(function(b){b.addEventListener('click',function(){state[key]=state[key]===b.dataset.v?'':b.dataset.v;save();p();});});
+    p();
+  });
+
   var groups={cafe:['cafe_coffee','cafe_cake','cafe_company'],porz:['porz_design','porz_craft','porz_company'],ramen:['ramen_broth','ramen_noodles','ramen_company'],overall:['overall']};
   var all=[].concat(groups.cafe,groups.porz,groups.ramen,groups.overall);
   function avg(keys){var v=keys.map(function(k){return state[k]||0;}).filter(Boolean);return v.length?v.reduce(function(a,b){return a+b;},0)/v.length:0;}
@@ -170,16 +193,17 @@
   update();
 
   function st(n){n=n||0;return n?'★'.repeat(n)+'☆'.repeat(5-n):'–';}
-  function block(title,rows,noteKey){
+  function block(title,rows,noteKey,qs){
     var o=[title];rows.forEach(function(r){o.push(r[0]+'  '+st(state[r[1]]));});
+    (qs||[]).forEach(function(q){var v=(state[q[1]]||'').trim();o.push(q[0]+' '+(v||'–'));});
     if(state[noteKey]&&state[noteKey].trim())o.push('„'+state[noteKey].trim()+'“');
     return o.join('\n');
   }
   function text(){
     return ['KaDeWe — Review by Charlotte Rhode',
-      block('Café',[['Coffee','cafe_coffee'],['Cake','cafe_cake'],['Company','cafe_company']],'cafe_note'),
-      block('Porzellan',[['Design','porz_design'],['Craft','porz_craft'],['Company','porz_company']],'porz_note'),
-      block('Ramen',[['Broth','ramen_broth'],['Noodles','ramen_noodles'],['Company','ramen_company']],'ramen_note'),
+      block('Café',[['Coffee','cafe_coffee'],['Cake','cafe_cake'],['Company','cafe_company']],'cafe_note',[['Regrets not taking the lap dance:','cafe_lap'],['How Caspar could have improved:','cafe_improve']]),
+      block('Porzellan',[['Design','porz_design'],['Craft','porz_craft'],['Company','porz_company']],'porz_note',[['Should he have bought something:','porz_buy'],['The date as porcelain or glass:','porz_figure']]),
+      block('Ramen',[['Broth','ramen_broth'],['Noodles','ramen_noodles'],['Company','ramen_company']],'ramen_note',[['Homemade non-shrimp wontons too much of a pleaser:','ramen_pleaser']]),
       block('Overall  '+st(state.overall),[],'note'),
       'Average '+fmt(avg(all))
     ].join('\n\n');
