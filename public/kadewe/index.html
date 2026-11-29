@@ -134,6 +134,9 @@
     <div class="stars big" data-key="overall"></div>
     <div class="total"><span class="mono">Average of all ratings</span><b id="avg">–</b></div>
     <textarea data-key="note" rows="2" placeholder="Notes"></textarea>
+    <div class="qa"><p class="q">Regrets</p><textarea data-key="regrets" rows="1" placeholder="Answer"></textarea></div>
+    <div class="qa"><p class="q">Wishes</p><textarea data-key="wishes" rows="1" placeholder="Answer"></textarea></div>
+    <div class="qa"><p class="q">Suggestions</p><textarea data-key="suggestions" rows="1" placeholder="Answer"></textarea></div>
   </section>
 
   <div class="actions">
@@ -205,8 +208,9 @@
       block('Porzellan',[['Design','porz_design'],['Craft','porz_craft'],['Company','porz_company']],'porz_note',[['Should he have bought something:','porz_buy'],['The date as porcelain or glass:','porz_figure']]),
       block('Ramen',[['Broth','ramen_broth'],['Noodles','ramen_noodles'],['Company','ramen_company']],'ramen_note',[['Homemade non-shrimp wontons too much of a pleaser:','ramen_pleaser']]),
       block('Overall  '+st(state.overall),[],'note'),
+      ['regrets','wishes','suggestions'].filter(function(k){return (state[k]||'').trim();}).map(function(k){return k.charAt(0).toUpperCase()+k.slice(1)+'\n'+state[k].trim();}).join('\n\n'),
       'Average '+fmt(avg(all))
-    ].join('\n\n');
+    ].filter(Boolean).join('\n\n');
   }
 
   function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);}
