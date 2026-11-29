@@ -237,6 +237,107 @@ app.get('/cv', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'cv.html'));
 });
 
+// ---------------------------------------------------------------------------
+// KaDeWe date review — own tab "KaDeWe" in the same spreadsheet, read-only results via secret link
+// ---------------------------------------------------------------------------
+const crypto = require('crypto');
+const KADEWE_TAB = 'KaDeWe';
+// sha256 of the secret results token; the token itself is not in this repo
+const KADEWE_TOKEN_SHA256 = '8b02d1d890d6e3457d46f31c571f17652f8ba70176c0d2e1fb102cbe26e23f61';
+const KADEWE_FIELDS = [
+    ['cafe_coffee', 'Café · Coffee'], ['cafe_cake', 'Café · Cake'], ['cafe_sofa', 'Café · Sofa'],
+    ['cafe_lap', 'Café · Regrets not taking the lap dance'], ['cafe_improve', 'Café · Missing for the fairy tale'], ['cafe_note', 'Café · Notes'],
+    ['porz_design', 'Porzellan · Design'], ['porz_craft', 'Porzellan · Craft'], ['porz_company', 'Porzellan · In-store design'],
+    ['porz_buy', 'Porzellan · Should we have bought something'], ['porz_steal', 'Porzellan · Should we have stolen something'],
+    ['porz_figure', 'Porzellan · The date as porcelain or glass'], ['porz_note', 'Porzellan · Notes'],
+    ['ramen_food', 'Ramen · Food'], ['ramen_conversation', 'Ramen · Conversation'],
+    ['ramen_pleaser', 'Ramen · Homemade wontons too much of a pleaser'], ['ramen_kcal', 'Ramen · Calories'], ['ramen_note', 'Ramen · Notes'],
+    ['ov_cute', 'Overall · Cute'], ['ov_cringe', 'Overall · Cringe'], ['ov_hot', 'Overall · Hot'], ['note', 'Overall · Notes'],
+    ['regrets', 'Regrets'], ['wishes', 'Wishes'], ['golden', 'Golden moments']
+];
+let kadeweTabReady = false;
+
+async function ensureKadeweTab() {
+    if (kadeweTabReady) return;
+    const meta = await sheets.spreadsheets.get({ spreadsheetId: SHEET_ID, fields: 'sheets.properties.title' });
+    const exists = (meta.data.sheets || []).some(s => s.properties && s.properties.title === KADEWE_TAB);
+    if (!exists) {
+        await sheets.spreadsheets.batchUpdate({
+            spreadsheetId: SHEET_ID,
+            resource: { requests: [{ addSheet: { properties: { title: KADEWE_TAB } } }] }
+        });
+        await sheets.spreadsheets.values.update({
+            spreadsheetId: SHEET_ID,
+            range: `${KADEWE_TAB}!A1`,
+            valueInputOption: 'RAW',
+            resource: { values: [['Time', 'Test', 'Name', ...KADEWE_FIELDS.map(f => f[1]), 'Data (JSON)']] }
+        });
+        console.log('✅ KaDeWe tab created');
+    }
+    kadeweTabReady = true;
+}
+
+function cleanKadeweReview(input) {
+    const out = {};
+    if (!input || typeof input !== 'object') return out;
+    for (const [key] of KADEWE_FIELDS) {
+        const v = input[key];
+        if (typeof v === 'number' && Number.isFinite(v) && v > 0) out[key] = Math.max(0, Math.min(5, Math.round(v)));
+        else if (typeof v === 'string' && v.trim()) out[key] = v.trim().slice(0, 5000);
+    }
+    return out;
+}
+
+function kadeweTokenOk(token) {
+    if (typeof token !== 'string' || !token) return false;
+    const a = Buffer.from(crypto.createHash('sha256').update(token).digest('hex'));
+    const b = Buffer.from(KADEWE_TOKEN_SHA256);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+app.post('/api/kadewe', async (req, res) => {
+    try {
+        const review = cleanKadeweReview(req.body && req.body.review);
+        if (!Object.keys(review).length) return res.status(400).json({ error: 'Empty review' });
+        const test = !!(req.body && req.body.test);
+        await ensureKadeweTab();
+        const row = [new Date().toISOString(), test ? 'TEST' : '', 'Charlotte Rhode',
+            ...KADEWE_FIELDS.map(([k]) => (review[k] === undefined ? '' : review[k])),
+            JSON.stringify(review)];
+        await sheets.spreadsheets.values.append({
+            spreadsheetId: SHEET_ID,
+            range: `${KADEWE_TAB}!A:A`,
+            valueInputOption: 'RAW',
+            insertDataOption: 'INSERT_ROWS',
+            resource: { values: [row] }
+        });
+        console.log('✅ KaDeWe review saved', test ? '(test)' : '');
+        res.json({ success: true, fields: Object.keys(review).length });
+    } catch (error) {
+        console.error('❌ KaDeWe review failed:', error.message);
+        res.status(500).json({ error: 'Failed to save review' });
+    }
+});
+
+app.get('/api/kadewe/reviews', async (req, res) => {
+    if (!kadeweTokenOk(req.get('x-kadewe-token'))) return res.status(403).json({ error: 'Forbidden' });
+    try {
+        await ensureKadeweTab();
+        const r = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: `${KADEWE_TAB}!A2:ZZ` });
+        const jsonCol = 3 + KADEWE_FIELDS.length;
+        const reviews = (r.data.values || []).map(row => {
+            let review = {};
+            try { review = JSON.parse(row[jsonCol] || '{}'); } catch (e) { review = {}; }
+            return { time: row[0] || '', test: row[1] === 'TEST', review };
+        }).reverse();
+        res.set('Cache-Control', 'no-store');
+        res.json({ reviews });
+    } catch (error) {
+        console.error('❌ KaDeWe read failed:', error.message);
+        res.status(500).json({ error: 'Failed to read reviews' });
+    }
+});
+
 // Serve frontend
 app.get('*', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));

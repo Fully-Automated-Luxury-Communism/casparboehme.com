@@ -253,15 +253,16 @@
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('Copied');},fb);}else fb();
     function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied');}catch(e){}a.remove();}
   }
-  // Primary path: save to casparboehme.com (Google Sheet via /api/rsvps). Fallback: share sheet / copy.
+  // Primary path: save to casparboehme.com (own KaDeWe tab via /api/kadewe). Fallback: share sheet / copy.
   var TEST=/[?&]test=1/.test(location.search), sendBtn=document.getElementById('send'), busy=false;
   function share(){if(navigator.share){navigator.share({title:'KaDeWe — Review',text:text()}).catch(function(){copy();});}else copy();}
   sendBtn.addEventListener('click',function(){
     if(busy||!ready())return;
     busy=true;sendBtn.textContent='Sending …';
     var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl)ctl.abort();},12000);
-    fetch('/api/rsvps',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl?ctl.signal:undefined,
-      body:JSON.stringify({eventId:TEST?'kadewe-review-test':'kadewe-review',name:'Charlotte Rhode',plusOnes:text()})})
+    var review={};Object.keys(state).forEach(function(k){if(k.charAt(0)!=='_')review[k]=state[k];});
+    fetch('/api/kadewe',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl?ctl.signal:undefined,
+      body:JSON.stringify({review:review,test:TEST})})
     .then(function(r){return r.json().then(function(j){if(!r.ok||!j.success)throw new Error('status '+r.status);});})
     .then(function(){clearTimeout(timer);busy=false;sendBtn.textContent='Sent';state._sent=new Date().toISOString();save();toast('Sent to Caspar');})
     .catch(function(){clearTimeout(timer);busy=false;sendBtn.textContent='Send to Caspar';toast('Not sent. Please share it instead.');setTimeout(share,900);});

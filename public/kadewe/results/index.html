@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f2efe8">
+<title>KaDeWe — Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f2efe8; --ink:#141414; --soft:rgba(20,20,20,.55); --rule:rgba(20,20,20,.16);
+    --plate:url(/kadewe/plate.png);
+    --serif:"Newsreader",Georgia,serif;
+    --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--paper);color:var(--ink);font-family:var(--serif);font-optical-sizing:auto;
+    font-kerning:normal;font-variant-numeric:oldstyle-nums proportional-nums;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  ::selection{background:var(--ink);color:var(--paper)}
+  .page{max-width:720px;margin:0 auto;padding:0 22px calc(56px + env(safe-area-inset-bottom))}
+  .mono{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-variant-numeric:tabular-nums lining-nums}
+
+  /* Masthead */
+  .mast{position:relative;margin-top:40px;border-bottom:1px solid var(--ink)}
+  h1{font-weight:300;font-size:clamp(60px,16.5vw,124px);line-height:1;letter-spacing:-.04em;margin-left:-.05em;
+     font-variation-settings:"opsz" 72;white-space:nowrap}
+  .bl{display:inline-block;width:0;height:0;vertical-align:baseline}
+  .stack{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+  .stack text{font-family:var(--serif);font-weight:300;font-variation-settings:"opsz" 72;fill:var(--ink)}
+  .by{position:absolute;display:flex;flex-direction:column;gap:6px;visibility:hidden}
+  .by .name{font-style:italic;font-size:clamp(18px,4.8vw,24px);font-weight:400;line-height:1.05}
+
+  /* Sections */
+  section{padding:56px 0 0}
+  .head{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;column-gap:14px;
+    border-bottom:1px solid var(--ink);padding-bottom:10px}
+  .n{font-size:15px;color:var(--soft)}
+  h2{font-weight:400;font-size:clamp(44px,11vw,64px);line-height:1;letter-spacing:-.025em}
+  .score{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums lining-nums;color:var(--soft);min-width:4ch;text-align:right}
+  .score.set{color:var(--ink)}
+
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:12px 0;border-bottom:1px solid var(--rule)}
+  .label{font-size:20px;letter-spacing:-.005em}
+
+  .stars{display:flex;gap:0;flex-shrink:0;margin-right:-6px}
+  .star{appearance:none;border:0;background:none;cursor:pointer;padding:6px;line-height:0;-webkit-tap-highlight-color:transparent}
+  .star svg{width:20px;height:20px;display:block}
+  .star path{fill:none;stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke;transition:fill .12s,stroke .12s}
+  .star.on path{fill:url(#plate);stroke:var(--ink)}
+  @media (hover:hover){ .star:not(.on):hover path{fill:url(#plate);fill-opacity:.35} }
+
+  textarea{display:block;width:100%;font:inherit;font-size:18px;line-height:1.4;color:var(--ink);background:transparent;
+    border:0;border-bottom:1px solid var(--rule);padding:14px 0 12px;resize:none;outline:none;min-height:52px;
+    font-variant-numeric:oldstyle-nums}
+  textarea:focus{border-bottom-color:var(--ink)}
+  textarea::placeholder{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+
+
+  .qa{padding:22px 0 0}
+  .q{font-style:italic;font-size:21px;line-height:1.25;letter-spacing:-.005em;text-wrap:balance;max-width:30ch}
+  .qa textarea{padding-top:10px}
+  .yn{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);margin:14px 0 2px}
+  .yn button{appearance:none;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:13px 0;
+    font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;-webkit-tap-highlight-color:transparent}
+  .yn button+button{border-left:1px solid var(--ink)}
+  .yn button.on{background:#fff var(--plate) center/118% auto no-repeat;color:var(--ink);font-weight:500}
+
+  /* Overall */
+  .overall .head{border-bottom-color:var(--ink)}
+  .big{display:flex;justify-content:space-between;padding:26px 0 18px;margin:0 -8px}
+  .big .star{padding:8px}
+  .big .star svg{width:clamp(40px,12vw,64px);height:clamp(40px,12vw,64px)}
+  .total{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .total b{font-family:var(--mono);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums lining-nums}
+
+  /* Actions */
+  .actions{margin-top:48px;display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--ink)}
+  .actions button{appearance:none;border:0;background:transparent;color:var(--ink);cursor:pointer;
+    font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:16px 10px}
+  .actions .primary{grid-column:1 / -1;background:#fff var(--plate) center/112% auto no-repeat;color:var(--ink);font-weight:500;padding:22px 10px;font-size:13px;border-bottom:1px solid var(--ink)}
+  .actions .alt + .alt{border-left:1px solid var(--ink)}
+  .actions button:active{opacity:.7}
+
+  footer{display:flex;justify-content:space-between;margin-top:56px;padding-top:10px;border-top:1px solid var(--ink)}
+
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;
+    background:var(--ink);color:var(--paper);padding:11px 16px;transition:.2s;pointer-events:none}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .rv{padding-top:8px}
+  .rvhead{display:flex;justify-content:space-between;align-items:baseline;padding:36px 0 0}
+  .tag{border:1px solid var(--ink);padding:3px 6px}
+  .static .star{cursor:default;padding:6px}
+  .ans{font-size:20px;line-height:1.4;padding:8px 0 14px;border-bottom:1px solid var(--rule);white-space:pre-wrap}
+  .ans.none{color:var(--soft)}
+  .yn.static button{cursor:default}
+  .msg{padding:64px 0;text-align:center}
+  .sep{border:0;border-top:3px double var(--ink);margin:72px 0 0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="plate" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#111"/><image href="/kadewe/plate.png" x=".14" y=".17" width=".72" height=".72" preserveAspectRatio="xMidYMid meet"/></pattern></defs></svg>
+<div class="page">
+  <div class="mast" id="mast">
+    <h1 aria-label="KaDeWe Date">Ka<span id="D">D</span>e<span id="W">W</span>e<span class="bl" id="bl"></span></h1>
+    <svg class="stack" id="stack" aria-hidden="true"></svg>
+    <div class="by" id="by"><span class="mono">Results</span><span class="name">Charlotte Rhode<span class="bl" id="nbl"></span></span></div>
+  </div>
+  <div id="out"><p class="msg mono">Loading …</p></div>
+  <footer class="mono"><span>casparboehme.com</span><span>Berlin</span></footer>
+</div>
+<script>
+(function(){
+  var S=[
+    {n:1,t:'Café',rows:[['Coffee','cafe_coffee'],['Cake','cafe_cake'],['Sofa','cafe_sofa']],
+      qs:[['yn','Do you regret not taking the lap dance?','cafe_lap'],['tx','Magic maxing — what was missing for the fairy tale?','cafe_improve']],note:'cafe_note'},
+    {n:2,t:'Porzellan',rows:[['Design','porz_design'],['Craft','porz_craft'],['In-store design','porz_company']],
+      qs:[['yn','Should we have bought something?','porz_buy'],['yn','Should we have stolen something?','porz_steal'],['tx','If the date were a porcelain figure or a glass sculpture, what would it be?','porz_figure']],note:'porz_note'},
+    {n:3,t:'Ramen',rows:[['Food','ramen_food'],['Conversation','ramen_conversation']],
+      qs:[['yn','If Caspar had suggested making your own non-shrimp wontons at his place, would that feel too much like a pleaser?','ramen_pleaser'],['tx','How many calories did we have?','ramen_kcal']],note:'ramen_note'},
+    {n:4,t:'Overall',rows:[['Cute','ov_cute'],['Cringe','ov_cringe'],['Hot','ov_hot']],
+      qs:[['tx','Notes','note'],['tx','Regrets','regrets'],['tx','Wishes','wishes'],['tx','Golden moments','golden']]}
+  ];
+  var pts=[];for(var i=0;i<10;i++){var r=i%2?4.6:11.5,a=-Math.PI/2+i*Math.PI/5;pts.push((12+r*Math.cos(a)).toFixed(2)+' '+(12.9+r*Math.sin(a)).toFixed(2));}
+  var svg='<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="miter" d="M'+pts.join('L')+'Z"/></svg>';
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function stars(v){var o='<div class="stars static" aria-label="'+(v||0)+' of 5">';for(var i=1;i<=5;i++)o+='<span class="star'+(i<=v?' on':'')+'">'+svg+'</span>';return o+'</div>';}
+  function avg(rv,rows){var v=rows.map(function(r){return rv[r[1]]||0;}).filter(Boolean);return v.length?(v.reduce(function(a,b){return a+b;},0)/v.length).toFixed(1):'–';}
+  function render(item,idx,total){
+    var rv=item.review||{},d=new Date(item.time);
+    var when=isNaN(d)?item.time:d.toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    var o='<div class="rv">'+(idx?'<hr class="sep">':'')+'<div class="rvhead mono"><span>'+(total>1?'Review '+(total-idx)+' of '+total+' · ':'')+esc(when)+'</span>'+(item.test?'<span class="tag">Test</span>':'<span></span>')+'</div>';
+    S.forEach(function(s){
+      o+='<section><div class="head"><span class="n">'+s.n+'</span><h2>'+s.t+'</h2><span class="score'+(avg(rv,s.rows)!=='–'?' set':'')+'">'+avg(rv,s.rows)+'</span></div>';
+      s.rows.forEach(function(r){o+='<div class="row"><span class="label">'+r[0]+'</span>'+stars(rv[r[1]]||0)+'</div>';});
+      s.qs.forEach(function(q){
+        var v=rv[q[2]];
+        o+='<div class="qa"><p class="q">'+esc(q[1])+'</p>';
+        if(q[0]==='yn')o+='<div class="yn static"><button type="button" tabindex="-1" class="'+(v==='Yes'?'on':'')+'">Yes</button><button type="button" tabindex="-1" class="'+(v==='No'?'on':'')+'">No</button></div>';
+        else o+='<div class="ans'+(v?'':' none')+'">'+(v?esc(v):'–')+'</div>';
+        o+='</div>';
+      });
+      if(s.note){var nv=rv[s.note];o+='<div class="qa"><p class="q">Notes</p><div class="ans'+(nv?'':' none')+'">'+(nv?esc(nv):'–')+'</div></div>';}
+      o+='</section>';
+    });
+    return o+'</div>';
+  }
+  var out=document.getElementById('out');
+  var token=(location.hash.match(/k=([^&]+)/)||[])[1];
+  if(!token){out.innerHTML='<p class="msg mono">Link incomplete</p>';}
+  else fetch('/api/kadewe/reviews',{headers:{'x-kadewe-token':decodeURIComponent(token)},cache:'no-store'})
+    .then(function(r){if(r.status===403)throw new Error('Link not valid');if(!r.ok)throw new Error('Server error '+r.status);return r.json();})
+    .then(function(j){var list=j.reviews||[];out.innerHTML=list.length?list.map(function(it,i){return render(it,i,list.length);}).join(''):'<p class="msg mono">No reviews yet</p>';})
+    .catch(function(e){out.innerHTML='<p class="msg mono">'+esc(e.message)+'</p>';});
+  // Masthead: "ate" set down from the D, stacked on the D's optical axis with equal visible gaps
+  function mast(){
+    var m=document.getElementById('mast'),h=m.querySelector('h1'),D=document.getElementById('D'),W=document.getElementById('W'),
+        svg=document.getElementById('stack'),by=document.getElementById('by');
+    var mr=m.getBoundingClientRect(),fs=parseFloat(getComputedStyle(h).fontSize);
+    var base=document.getElementById('bl').getBoundingClientRect().top-mr.top;
+    var c=document.createElement('canvas').getContext('2d');c.font='300 '+fs+'px Newsreader';
+    function ink(ch){var t=c.measureText(ch);return{l:-t.actualBoundingBoxLeft,r:t.actualBoundingBoxRight,a:t.actualBoundingBoxAscent,d:t.actualBoundingBoxDescent};}
+    var dm=ink('D'),dr=D.getBoundingClientRect(),axis=dr.left-mr.left+(dm.l+dm.r)/2;
+    var gap=fs*.11,y=base+dm.d,out='',last=0;
+    ['a','t','e'].forEach(function(ch){
+      var g=ink(ch),bl=y+gap+g.a;
+      out+='<text x="'+(axis-(g.l+g.r)/2).toFixed(2)+'" y="'+bl.toFixed(2)+'" font-size="'+fs+'">'+ch+'</text>';
+      y=bl+g.d;last=bl;
+    });
+    svg.setAttribute('width',mr.width);svg.setAttribute('height',y+2);svg.innerHTML=out;
+    // Byline in the open field right of the stack: left edge on the W, last baseline on the "e"
+    var wl=W.getBoundingClientRect().left-mr.left+ink('W').l;
+    by.style.left=wl+'px';by.style.right='0';by.style.top='0';
+    var nb=document.getElementById('nbl').getBoundingClientRect().top-by.getBoundingClientRect().top;
+    by.style.top=(last-nb)+'px';by.style.visibility='visible';
+    m.style.height=Math.ceil(y+fs*.22)+'px';
+  }
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(mast);
+  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(mast,60);});
+})();
+</script>
+</body>
+</html>
