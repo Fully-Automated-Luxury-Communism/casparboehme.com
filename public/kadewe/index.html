@@ -143,7 +143,7 @@
     <textarea data-key="note" rows="2" placeholder="Notes"></textarea>
     <div class="qa"><p class="q">Regrets</p><textarea data-key="regrets" rows="1" placeholder="Answer"></textarea></div>
     <div class="qa"><p class="q">Wishes</p><textarea data-key="wishes" rows="1" placeholder="Answer"></textarea></div>
-    <div class="qa"><p class="q">Suggestions</p><textarea data-key="suggestions" rows="1" placeholder="Answer"></textarea></div>
+    <div class="qa"><p class="q">Golden moments</p><textarea data-key="golden" rows="1" placeholder="Answer"></textarea></div>
   </section>
 
   <div class="actions">
@@ -240,7 +240,7 @@
       block('Porzellan',[['Design','porz_design'],['Craft','porz_craft'],['In-store design','porz_company']],'porz_note',[['Should we have bought something:','porz_buy'],['Should we have stolen something:','porz_steal'],['The date as porcelain or glass:','porz_figure']]),
       block('Ramen',[['Food','ramen_food'],['Conversation','ramen_conversation']],'ramen_note',[['Homemade non-shrimp wontons too much of a pleaser:','ramen_pleaser'],['Calories:','ramen_kcal']]),
       block('Overall',[['Cute','ov_cute'],['Cringe','ov_cringe'],['Hot','ov_hot']],'note'),
-      ['regrets','wishes','suggestions'].filter(function(k){return (state[k]||'').trim();}).map(function(k){return k.charAt(0).toUpperCase()+k.slice(1)+'\n'+state[k].trim();}).join('\n\n'),
+      [['Regrets','regrets'],['Wishes','wishes'],['Golden moments','golden']].filter(function(q){return (state[q[1]]||'').trim();}).map(function(q){return q[0]+'\n'+state[q[1]].trim();}).join('\n\n'),
     ].filter(Boolean).join('\n\n');
   }
 
