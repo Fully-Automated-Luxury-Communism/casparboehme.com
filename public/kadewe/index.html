@@ -28,9 +28,15 @@
   .mono{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-variant-numeric:tabular-nums lining-nums}
 
   /* Masthead */
-  .meta{display:flex;justify-content:space-between;padding:20px 0 0;border-bottom:1px solid var(--ink);padding-bottom:10px}
-  h1{font-weight:300;font-size:clamp(88px,23.5vw,170px);line-height:.82;letter-spacing:-.045em;
-     margin:28px 0 0 -.06em;font-variation-settings:"opsz" 72}
+  .xw{--c:min(calc((100vw - 44px) / 3),128px);display:grid;grid-template-columns:repeat(3,var(--c));grid-auto-rows:var(--c);
+     margin:28px 0 0;font-weight:300}
+  .xw span{position:relative;display:flex;align-items:center;justify-content:center;border:1px solid var(--ink);
+     margin:-1px 0 0 -1px;font-size:calc(var(--c) * .74);line-height:1;padding-top:calc(var(--c) * .2);
+     font-variation-settings:"opsz" 72;font-feature-settings:"lnum"}
+  .xw span:nth-child(-n+3){margin-top:0}
+  .xw span:first-child{margin-left:0}
+  .xw i{position:absolute;top:6px;left:7px;font-family:var(--mono);font-style:normal;font-size:10px;line-height:1;color:var(--ink)}
+  .xw .d{grid-column:2}
   .byline{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:22px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
   .byline .name{font-style:italic;font-size:22px;font-weight:400}
 
@@ -96,8 +102,10 @@
 <body>
 <div class="page">
 
-  <div class="meta mono"><span>Tauentzienstraße 21–24, Berlin</span><span>28.11.2026</span></div>
-  <h1>KaDeWe</h1>
+  <h1 class="xw" aria-label="KDW, Date">
+    <span><i>1</i>K</span><span><i>2</i>D</span><span>W</span>
+    <span class="d">A</span><span class="d">T</span><span class="d">E</span>
+  </h1>
   <div class="byline"><span class="mono">Review by</span><span class="name">Charlotte Rhode</span></div>
 
   <section>
