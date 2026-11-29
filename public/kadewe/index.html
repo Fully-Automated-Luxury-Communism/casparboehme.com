@@ -28,14 +28,14 @@
   .mono{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-variant-numeric:tabular-nums lining-nums}
 
   /* Masthead */
-  h1{font-weight:300;font-size:clamp(88px,23.5vw,170px);line-height:.82;letter-spacing:-.045em;
-     margin:36px 0 0 -.06em;padding-bottom:2.46em;font-variation-settings:"opsz" 72}
-  h1 .D{position:relative;display:inline-block}
-  h1 .down{position:absolute;left:0;top:100%;display:flex;flex-direction:column;align-items:flex-start;
-     letter-spacing:0;line-height:.82}
-  h1 .down span{display:block;height:.82em}
-  .byline{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:22px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
-  .byline .name{font-style:italic;font-size:22px;font-weight:400}
+  .mast{position:relative;margin-top:40px;border-bottom:1px solid var(--ink)}
+  h1{font-weight:300;font-size:clamp(60px,16.5vw,124px);line-height:1;letter-spacing:-.04em;margin-left:-.05em;
+     font-variation-settings:"opsz" 72;white-space:nowrap}
+  .bl{display:inline-block;width:0;height:0;vertical-align:baseline}
+  .stack{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+  .stack text{font-family:var(--serif);font-weight:300;font-variation-settings:"opsz" 72;fill:var(--ink)}
+  .by{position:absolute;display:flex;flex-direction:column;gap:6px;visibility:hidden}
+  .by .name{font-style:italic;font-size:clamp(18px,4.8vw,24px);font-weight:400;line-height:1.05}
 
   /* Sections */
   section{padding:56px 0 0}
@@ -99,8 +99,11 @@
 <body>
 <div class="page">
 
-  <h1 aria-label="KaDeWe Date">Ka<span class="D">D<span class="down" aria-hidden="true"><span>a</span><span>t</span><span>e</span></span></span>eWe</h1>
-  <div class="byline"><span class="mono">Review by</span><span class="name">Charlotte Rhode</span></div>
+  <div class="mast" id="mast">
+    <h1 aria-label="KaDeWe Date">Ka<span id="D">D</span>e<span id="W">W</span>e<span class="bl" id="bl"></span></h1>
+    <svg class="stack" id="stack" aria-hidden="true"></svg>
+    <div class="by" id="by"><span class="mono">Review by</span><span class="name">Charlotte Rhode<span class="bl" id="nbl"></span></span></div>
+  </div>
 
   <section>
     <div class="head"><span class="n">1</span><h2>Café</h2><span class="score" data-score="cafe">–</span></div>
@@ -186,6 +189,33 @@
     bs.forEach(function(b){b.addEventListener('click',function(){state[key]=state[key]===b.dataset.v?'':b.dataset.v;save();p();});});
     p();
   });
+
+
+  // Masthead: "ate" set down from the D, stacked on the D's optical axis with equal visible gaps
+  function mast(){
+    var m=document.getElementById('mast'),h=m.querySelector('h1'),D=document.getElementById('D'),W=document.getElementById('W'),
+        svg=document.getElementById('stack'),by=document.getElementById('by');
+    var mr=m.getBoundingClientRect(),fs=parseFloat(getComputedStyle(h).fontSize);
+    var base=document.getElementById('bl').getBoundingClientRect().top-mr.top;
+    var c=document.createElement('canvas').getContext('2d');c.font='300 '+fs+'px Newsreader';
+    function ink(ch){var t=c.measureText(ch);return{l:-t.actualBoundingBoxLeft,r:t.actualBoundingBoxRight,a:t.actualBoundingBoxAscent,d:t.actualBoundingBoxDescent};}
+    var dm=ink('D'),dr=D.getBoundingClientRect(),axis=dr.left-mr.left+(dm.l+dm.r)/2;
+    var gap=fs*.11,y=base+dm.d,out='',last=0;
+    ['a','t','e'].forEach(function(ch){
+      var g=ink(ch),bl=y+gap+g.a;
+      out+='<text x="'+(axis-(g.l+g.r)/2).toFixed(2)+'" y="'+bl.toFixed(2)+'" font-size="'+fs+'">'+ch+'</text>';
+      y=bl+g.d;last=bl;
+    });
+    svg.setAttribute('width',mr.width);svg.setAttribute('height',y+2);svg.innerHTML=out;
+    // Byline in the open field right of the stack: left edge on the W, last baseline on the "e"
+    var wl=W.getBoundingClientRect().left-mr.left+ink('W').l;
+    by.style.left=wl+'px';by.style.right='0';by.style.top='0';
+    var nb=document.getElementById('nbl').getBoundingClientRect().top-by.getBoundingClientRect().top;
+    by.style.top=(last-nb)+'px';by.style.visibility='visible';
+    m.style.height=Math.ceil(y+fs*.22)+'px';
+  }
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(mast);
+  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(mast,60);});
 
   var groups={cafe:['cafe_coffee','cafe_cake','cafe_sofa'],porz:['porz_design','porz_craft','porz_company'],ramen:['ramen_food','ramen_conversation'],overall:['overall']};
   var all=[].concat(groups.cafe,groups.porz,groups.ramen,groups.overall);
