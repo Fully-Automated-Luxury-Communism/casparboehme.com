@@ -136,8 +136,9 @@
 
   <section class="overall">
     <div class="head"><span class="n">4</span><h2>Overall</h2><span class="score" data-score="overall">–</span></div>
-    <div class="stars big" data-key="overall"></div>
-    <div class="total"><span class="mono">Average of all ratings</span><b id="avg">–</b></div>
+    <div class="row"><span class="label">Cute</span><div class="stars" data-key="ov_cute"></div></div>
+    <div class="row"><span class="label">Cringe</span><div class="stars" data-key="ov_cringe"></div></div>
+    <div class="row"><span class="label">Hot</span><div class="stars" data-key="ov_hot"></div></div>
     <textarea data-key="note" rows="2" placeholder="Notes"></textarea>
     <div class="qa"><p class="q">Regrets</p><textarea data-key="regrets" rows="1" placeholder="Answer"></textarea></div>
     <div class="qa"><p class="q">Wishes</p><textarea data-key="wishes" rows="1" placeholder="Answer"></textarea></div>
@@ -217,13 +218,11 @@
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(mast);
   var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(mast,60);});
 
-  var groups={cafe:['cafe_coffee','cafe_cake','cafe_sofa'],porz:['porz_design','porz_craft','porz_company'],ramen:['ramen_food','ramen_conversation'],overall:['overall']};
-  var all=[].concat(groups.cafe,groups.porz,groups.ramen,groups.overall);
+  var groups={cafe:['cafe_coffee','cafe_cake','cafe_sofa'],porz:['porz_design','porz_craft','porz_company'],ramen:['ramen_food','ramen_conversation'],overall:['ov_cute','ov_cringe','ov_hot']};
   function avg(keys){var v=keys.map(function(k){return state[k]||0;}).filter(Boolean);return v.length?v.reduce(function(a,b){return a+b;},0)/v.length:0;}
   function fmt(n){return n?n.toFixed(1):'–';}
   function update(){
     Object.keys(groups).forEach(function(g){var el=document.querySelector('[data-score="'+g+'"]'),a=avg(groups[g]);el.textContent=fmt(a);el.classList.toggle('set',!!a);});
-    document.getElementById('avg').textContent=fmt(avg(all));
   }
   update();
 
@@ -239,14 +238,13 @@
       block('Café',[['Coffee','cafe_coffee'],['Cake','cafe_cake'],['Sofa','cafe_sofa']],'cafe_note',[['Regrets not taking the lap dance:','cafe_lap'],['How Caspar could have improved:','cafe_improve']]),
       block('Porzellan',[['Design','porz_design'],['Craft','porz_craft'],['In-store design','porz_company']],'porz_note',[['Should we have bought something:','porz_buy'],['Should we have stolen something:','porz_steal'],['The date as porcelain or glass:','porz_figure']]),
       block('Ramen',[['Food','ramen_food'],['Conversation','ramen_conversation']],'ramen_note',[['Homemade non-shrimp wontons too much of a pleaser:','ramen_pleaser']]),
-      block('Overall  '+st(state.overall),[],'note'),
+      block('Overall',[['Cute','ov_cute'],['Cringe','ov_cringe'],['Hot','ov_hot']],'note'),
       ['regrets','wishes','suggestions'].filter(function(k){return (state[k]||'').trim();}).map(function(k){return k.charAt(0).toUpperCase()+k.slice(1)+'\n'+state[k].trim();}).join('\n\n'),
-      'Average '+fmt(avg(all))
     ].filter(Boolean).join('\n\n');
   }
 
   function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2000);}
-  function ready(){if(!state.overall){toast('Overall rating missing');document.querySelector('.overall').scrollIntoView({behavior:'smooth',block:'start'});return false;}return true;}
+  function ready(){if(!avg(groups.overall)){toast('Overall rating missing');document.querySelector('.overall').scrollIntoView({behavior:'smooth',block:'start'});return false;}return true;}
   function copy(){
     var t=text();
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('Copied');},fb);}else fb();
