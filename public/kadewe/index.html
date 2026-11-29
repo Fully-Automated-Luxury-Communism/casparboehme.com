@@ -115,7 +115,8 @@
     <div class="row"><span class="label">Design</span><div class="stars" data-key="porz_design"></div></div>
     <div class="row"><span class="label">Craft</span><div class="stars" data-key="porz_craft"></div></div>
     <div class="row"><span class="label">Company</span><div class="stars" data-key="porz_company"></div></div>
-    <div class="qa"><p class="q">Should he have bought you something?</p><div class="yn" data-key="porz_buy"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div></div>
+    <div class="qa"><p class="q">Should we have bought something?</p><div class="yn" data-key="porz_buy"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div></div>
+    <div class="qa"><p class="q">Should we have stolen something?</p><div class="yn" data-key="porz_steal"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div></div>
     <div class="qa"><p class="q">If the date were a porcelain figure or a glass sculpture, what would it be?</p><textarea data-key="porz_figure" rows="1" placeholder="Answer"></textarea></div>
     <textarea data-key="porz_note" rows="1" placeholder="Notes"></textarea>
   </section>
@@ -204,7 +205,7 @@
   function text(){
     return ['KaDeWe — Review by Charlotte Rhode',
       block('Café',[['Coffee','cafe_coffee'],['Cake','cafe_cake'],['Sofa','cafe_sofa']],'cafe_note',[['Regrets not taking the lap dance:','cafe_lap'],['How Caspar could have improved:','cafe_improve']]),
-      block('Porzellan',[['Design','porz_design'],['Craft','porz_craft'],['Company','porz_company']],'porz_note',[['Should he have bought something:','porz_buy'],['The date as porcelain or glass:','porz_figure']]),
+      block('Porzellan',[['Design','porz_design'],['Craft','porz_craft'],['Company','porz_company']],'porz_note',[['Should we have bought something:','porz_buy'],['Should we have stolen something:','porz_steal'],['The date as porcelain or glass:','porz_figure']]),
       block('Ramen',[['Food','ramen_food'],['Conversation','ramen_conversation']],'ramen_note',[['Homemade non-shrimp wontons too much of a pleaser:','ramen_pleaser']]),
       block('Overall  '+st(state.overall),[],'note'),
       ['regrets','wishes','suggestions'].filter(function(k){return (state[k]||'').trim();}).map(function(k){return k.charAt(0).toUpperCase()+k.slice(1)+'\n'+state[k].trim();}).join('\n\n'),
