@@ -104,7 +104,7 @@
     <div class="head"><span class="n">1</span><h2>Café</h2><span class="score" data-score="cafe">–</span></div>
     <div class="row"><span class="label">Coffee</span><div class="stars" data-key="cafe_coffee"></div></div>
     <div class="row"><span class="label">Cake</span><div class="stars" data-key="cafe_cake"></div></div>
-    <div class="row"><span class="label">Company</span><div class="stars" data-key="cafe_company"></div></div>
+    <div class="row"><span class="label">Sofa</span><div class="stars" data-key="cafe_sofa"></div></div>
     <div class="qa"><p class="q">Do you regret not taking the lap dance?</p><div class="yn" data-key="cafe_lap"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div></div>
     <div class="qa"><p class="q">How could Caspar have improved his performance?</p><textarea data-key="cafe_improve" rows="1" placeholder="Answer"></textarea></div>
     <textarea data-key="cafe_note" rows="1" placeholder="Notes"></textarea>
@@ -122,9 +122,8 @@
 
   <section>
     <div class="head"><span class="n">3</span><h2>Ramen</h2><span class="score" data-score="ramen">–</span></div>
-    <div class="row"><span class="label">Broth</span><div class="stars" data-key="ramen_broth"></div></div>
-    <div class="row"><span class="label">Noodles</span><div class="stars" data-key="ramen_noodles"></div></div>
-    <div class="row"><span class="label">Company</span><div class="stars" data-key="ramen_company"></div></div>
+    <div class="row"><span class="label">Food</span><div class="stars" data-key="ramen_food"></div></div>
+    <div class="row"><span class="label">Conversation</span><div class="stars" data-key="ramen_conversation"></div></div>
     <div class="qa"><p class="q">If Caspar had suggested making your own non-shrimp wontons at his place, would that feel too much like a pleaser?</p><div class="yn" data-key="ramen_pleaser"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div></div>
     <textarea data-key="ramen_note" rows="1" placeholder="Notes"></textarea>
   </section>
@@ -185,7 +184,7 @@
     p();
   });
 
-  var groups={cafe:['cafe_coffee','cafe_cake','cafe_company'],porz:['porz_design','porz_craft','porz_company'],ramen:['ramen_broth','ramen_noodles','ramen_company'],overall:['overall']};
+  var groups={cafe:['cafe_coffee','cafe_cake','cafe_sofa'],porz:['porz_design','porz_craft','porz_company'],ramen:['ramen_food','ramen_conversation'],overall:['overall']};
   var all=[].concat(groups.cafe,groups.porz,groups.ramen,groups.overall);
   function avg(keys){var v=keys.map(function(k){return state[k]||0;}).filter(Boolean);return v.length?v.reduce(function(a,b){return a+b;},0)/v.length:0;}
   function fmt(n){return n?n.toFixed(1):'–';}
@@ -204,9 +203,9 @@
   }
   function text(){
     return ['KaDeWe — Review by Charlotte Rhode',
-      block('Café',[['Coffee','cafe_coffee'],['Cake','cafe_cake'],['Company','cafe_company']],'cafe_note',[['Regrets not taking the lap dance:','cafe_lap'],['How Caspar could have improved:','cafe_improve']]),
+      block('Café',[['Coffee','cafe_coffee'],['Cake','cafe_cake'],['Sofa','cafe_sofa']],'cafe_note',[['Regrets not taking the lap dance:','cafe_lap'],['How Caspar could have improved:','cafe_improve']]),
       block('Porzellan',[['Design','porz_design'],['Craft','porz_craft'],['Company','porz_company']],'porz_note',[['Should he have bought something:','porz_buy'],['The date as porcelain or glass:','porz_figure']]),
-      block('Ramen',[['Broth','ramen_broth'],['Noodles','ramen_noodles'],['Company','ramen_company']],'ramen_note',[['Homemade non-shrimp wontons too much of a pleaser:','ramen_pleaser']]),
+      block('Ramen',[['Food','ramen_food'],['Conversation','ramen_conversation']],'ramen_note',[['Homemade non-shrimp wontons too much of a pleaser:','ramen_pleaser']]),
       block('Overall  '+st(state.overall),[],'note'),
       ['regrets','wishes','suggestions'].filter(function(k){return (state[k]||'').trim();}).map(function(k){return k.charAt(0).toUpperCase()+k.slice(1)+'\n'+state[k].trim();}).join('\n\n'),
       'Average '+fmt(avg(all))
