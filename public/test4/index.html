@@ -7,8 +7,16 @@
 <meta name="robots" content="noindex">
 <title>New Year's Eve · 2027</title>
 <style>
+@font-face{font-family:"Oficia Mono";src:url("/fonts/OficiaMONO-Light.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Oficia Mono";src:url("/fonts/OficiaMONO-Hairline.woff2") format("woff2");font-weight:100;font-style:normal;font-display:swap}
+@font-face{font-family:"Oficia Mono";src:url("/fonts/OficiaMONO-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Oficia Mono Comp";src:url("/fonts/OficiaMONO-RegularComp.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Oficia Mono Comp";src:url("/fonts/OficiaMONO-HairlineComp.woff2") format("woff2");font-weight:100;font-style:normal;font-display:swap}
+@font-face{font-family:"Oficia Mono Comp";src:url("/fonts/OficiaMONO-BoldComp.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Oficia Poly";src:url("/fonts/OficiaPoly-Black.woff2") format("woff2");font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:"Temair";src:url("/fonts/Temair-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 *{box-sizing:border-box}
-:root{color-scheme:dark;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;background:#151515;font-synthesis:none}
+:root{color-scheme:dark;font-family:"Oficia Mono","Oficia Mono Comp","Oficia Poly","Temair";color:#fff;background:#151515;font-synthesis:none}
 body{margin:0;min-height:100vh;min-height:100svh}
 button,input,select{font:inherit}
 button{color:inherit;cursor:pointer}
@@ -27,7 +35,11 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 .motion[hidden]{display:none}
 h1{font-size:clamp(70px,17vw,160px);font-weight:300;letter-spacing:-.085em;line-height:.83;margin:0;text-shadow:0 2px 32px rgba(0,0,0,.25);padding-right:.08em}
 .hero{align-self:center;margin-top:18px;margin-bottom:auto;padding-top:12px}
-.arrival{width:min(100%,515px);margin-top:auto;padding:16px 16px 0;background:rgba(0,0,0,.12);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.lineup{width:min(100%,515px);margin-top:auto;padding:0 8px 24px;text-align:center;text-shadow:0 1px 18px rgba(0,0,0,.55)}
+.lineup-label{font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:.75;margin:0 0 9px}
+.lineup-names{display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;font-family:"Oficia Poly","Oficia Mono";font-weight:900;font-size:clamp(23px,6vw,31px);line-height:1.02;letter-spacing:.005em}
+.lineup-names span{display:block}
+.arrival{width:min(100%,515px);margin-top:0;padding:16px 16px 0;background:rgba(0,0,0,.12);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 .arrival-label{font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 16px}
 .options{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.7);border-bottom:1px solid rgba(255,255,255,.7)}
 .option{border:none;background:transparent;padding:16px 10px 18px;text-align:center;transition:background .18s ease}
@@ -57,15 +69,43 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 .feedback{color:#ffb4b4;font-size:14px;min-height:1.3em;margin:10px 0 0}
 #confirmation p{line-height:1.5}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media(max-width:520px){main{padding-left:22px;padding-right:22px}.hero{margin-top:5px}.background{--crop-x:-50%}.arrival{padding:10px 0 0}.arrival-label{margin-bottom:13px}}
+@media(max-width:520px){main{padding-left:22px;padding-right:22px}.hero{margin-top:5px}.background{--crop-x:-50%}.lineup{padding:0 0 18px}.arrival{padding:10px 0 0}.arrival-label{margin-bottom:13px}}
 @media(max-height:500px) and (orientation:landscape){main{gap:12px;padding:14px 24px}h1{font-size:54px}.option{padding:10px}.option strong{font-size:30px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+/* Slim, instrument-style countdown, above the portal and below the safe area. */
+.countdown{position:absolute;top:max(36px,calc(env(safe-area-inset-top) + 18px));left:50%;transform:translateX(-50%);width:min(calc(100% - 44px),420px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,.9fr);gap:10px;text-align:center;z-index:1;pointer-events:none}
+.countdown::before{content:"";position:absolute;inset:-12px -18px;background:radial-gradient(ellipse,rgba(0,0,0,.4),transparent 73%);z-index:-1}
+.countdown-unit{display:grid;gap:4px;justify-items:center;min-width:0}
+.countdown-value{font-size:clamp(20px,6.1vw,34px);line-height:1;font-weight:400;letter-spacing:-.025em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.countdown-label{font-size:10px;line-height:1.2;letter-spacing:.11em;text-transform:uppercase;opacity:.82}
+.countdown-unit:last-child .countdown-value{font-size:clamp(17px,5vw,27px);opacity:.83;align-self:end}
+@media(max-width:360px){.countdown{gap:5px;width:calc(100% - 30px)}.countdown-label{font-size:9px}}
+@media(max-height:500px) and (orientation:landscape){.countdown{top:8px;max-width:330px;padding:6px}.countdown-value{font-size:22px}.countdown-unit:last-child .countdown-value{font-size:18px}}
+
+/* The countdown travels into the RSVP overlay when Pre or Party is opened. */
+.countdown.in-dialog{position:static;left:auto;top:auto;transform:none;width:100%;max-width:none;margin:2px 0 24px;padding:0 0 4px;text-shadow:none;pointer-events:auto}
+.countdown.in-dialog::before{display:none}
+.countdown.in-dialog .countdown-value{font-size:clamp(19px,5.4vw,28px)}
+.countdown.in-dialog .countdown-unit:last-child .countdown-value{font-size:clamp(16px,4.5vw,23px)}
+.countdown.in-dialog .countdown-label{font-size:9px}
 </style>
 </head>
 <body>
 <div class="background" id="background" aria-hidden="true"><video id="player"  poster="/test4/portal-poster.jpg" muted autoplay loop playsinline webkit-playsinline preload="auto" disablepictureinpicture tabindex="-1"></video><img id="animatedFallback" alt="" decoding="async"></div>
 <div class="shade"></div>
 <main>
+<section class="countdown" aria-label="Countdown to midnight on January 1, 2027, Berlin time" role="timer" aria-live="off">
+<div class="countdown-unit"><span id="cd-days" class="countdown-value">00</span><span class="countdown-label">Days</span></div>
+<div class="countdown-unit"><span id="cd-hours" class="countdown-value">00</span><span class="countdown-label">Hours</span></div>
+<div class="countdown-unit"><span id="cd-minutes" class="countdown-value">00</span><span class="countdown-label">Min</span></div>
+<div class="countdown-unit"><span id="cd-seconds" class="countdown-value">00</span><span class="countdown-label">Sec</span></div>
+<div class="countdown-unit"><span id="cd-milliseconds" class="countdown-value">000</span><span class="countdown-label">Ms</span></div>
+</section>
+<section class="lineup" aria-label="Line up">
+<p class="lineup-label">Line up</p>
+<p class="lineup-names"><span>DJ Coconut Boy</span><span>Valentin Mock</span></p>
+</section>
 <section class="arrival" aria-label="RSVP arrival time">
 <p class="arrival-label">RSVP</p>
 <div class="options">
@@ -101,12 +141,37 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 </dialog>
 <script>
 'use strict';
+
+(() => {
+  // 00:00 in Berlin (CET, UTC+01:00) on 1 January 2027.
+  const target=Date.parse('2027-01-01T00:00:00+01:00');
+  const keys=['days','hours','minutes','seconds','milliseconds'];
+  const els=keys.map(key=>document.getElementById('cd-'+key));
+  const pad=(n,w=2)=>String(n).padStart(w,'0');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let previous=[];
+  function tick(){
+    const left=Math.max(0,target-Date.now());
+    const values=[pad(Math.floor(left/86400000)),pad(Math.floor(left/3600000)%24),pad(Math.floor(left/60000)%60),pad(Math.floor(left/1000)%60),pad(left%1000,3)];
+    for(let i=0;i<els.length;i++) if(values[i]!==previous[i])els[i].textContent=values[i];
+    previous=values;
+    if(left>0){if(reduce)setTimeout(tick,250);else requestAnimationFrame(tick)}
+  }
+  tick();
+})();
+
 const EVENTS={
   'nye-2027-pre':{title:'Pre',time:'20:00',calendar:'20261231T190000Z'},
   'nye-2027-party':{title:'Party',time:'23:00 till late',calendar:'20261231T220000Z'}
 };
 const dialog=document.getElementById('rsvpDialog'),form=document.getElementById('rsvpForm'),submit=document.getElementById('submit'),feedback=document.getElementById('feedback'),confirmation=document.getElementById('confirmation');
 const dishField=document.getElementById('dishField');
+const countdown=document.querySelector('.countdown');
+const countdownHome={parent:countdown.parentNode,next:countdown.nextSibling};
+function placeCountdown(inDialog){
+  if(inDialog){countdown.classList.add('in-dialog');document.getElementById('eventTime').after(countdown)}
+  else{countdown.classList.remove('in-dialog');countdownHome.parent.insertBefore(countdown,countdownHome.next)}
+}
 const DISHES={starter:'Starter',main:'Main',dessert:'Dessert'};
 let eventId=null,pending=false;
 for(const button of document.querySelectorAll('[data-event]'))button.addEventListener('click',()=>{
@@ -115,10 +180,11 @@ for(const button of document.querySelectorAll('[data-event]'))button.addEventLis
   document.getElementById('eventTitle').textContent=EVENTS[eventId].title;
   document.getElementById('eventTime').textContent='31.12.2026 · '+EVENTS[eventId].time;
   form.reset();dishField.hidden=eventId!=='nye-2027-pre';dishField.disabled=dishField.hidden;feedback.textContent='';submit.disabled=false;submit.textContent='Confirm RSVP';
-  confirmation.hidden=true;form.hidden=false;dialog.showModal();
+  placeCountdown(true);confirmation.hidden=true;form.hidden=false;dialog.showModal();
 });
 document.getElementById('close').addEventListener('click',()=>{if(!pending)dialog.close()});
 dialog.addEventListener('cancel',e=>{if(pending)e.preventDefault()});
+dialog.addEventListener('close',()=>placeCountdown(false));
 form.addEventListener('submit',async e=>{
   e.preventDefault();if(pending||!eventId)return;
   const name=document.getElementById('guestName').value.trim(),plusOnes=Number(document.getElementById('plusOnes').value||0);
