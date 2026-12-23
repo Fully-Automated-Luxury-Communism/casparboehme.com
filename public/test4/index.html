@@ -143,23 +143,24 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 <script>
 'use strict';
 
-(() => {
-  // 00:00 in Berlin (CET, UTC+01:00) on 1 January 2027.
-  const target=Date.parse('2027-01-01T00:00:00+01:00');
-  const keys=['days','hours','minutes','seconds','milliseconds'];
-  const els=keys.map(key=>document.getElementById('cd-'+key));
-  const pad=(n,w=2)=>String(n).padStart(w,'0');
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let previous=[];
-  function tick(){
-    const left=Math.max(0,target-Date.now());
-    const values=[pad(Math.floor(left/86400000)),pad(Math.floor(left/3600000)%24),pad(Math.floor(left/60000)%60),pad(Math.floor(left/1000)%60),pad(left%1000,3)];
-    for(let i=0;i<els.length;i++) if(values[i]!==previous[i])els[i].textContent=values[i];
-    previous=values;
-    if(left>0){if(reduce)setTimeout(tick,250);else requestAnimationFrame(tick)}
-  }
-  tick();
-})();
+const COUNTDOWN_TARGETS={
+  'nye-2027-pre':Date.parse('2026-12-31T20:00:00+01:00'),
+  'nye-2027-party':Date.parse('2027-01-01T00:00:00+01:00')
+};
+const countdownKeys=['days','hours','minutes','seconds','milliseconds'];
+const countdownEls=countdownKeys.map(key=>document.getElementById('cd-'+key));
+const countdownPad=(n,w=2)=>String(n).padStart(w,'0');
+const countdownReduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let countdownTarget=COUNTDOWN_TARGETS['nye-2027-party'],countdownPrevious=[];
+function setCountdownTarget(target){countdownTarget=target;countdownPrevious=[]}
+function countdownTick(){
+  const left=Math.max(0,countdownTarget-Date.now());
+  const values=[countdownPad(Math.floor(left/86400000)),countdownPad(Math.floor(left/3600000)%24),countdownPad(Math.floor(left/60000)%60),countdownPad(Math.floor(left/1000)%60),countdownPad(left%1000,3)];
+  for(let i=0;i<countdownEls.length;i++) if(values[i]!==countdownPrevious[i])countdownEls[i].textContent=values[i];
+  countdownPrevious=values;
+  if(countdownReduce)setTimeout(countdownTick,250);else requestAnimationFrame(countdownTick);
+}
+countdownTick();
 
 const EVENTS={
   'nye-2027-pre':{title:'Pre',time:'20:00',calendar:'20261231T190000Z'},
@@ -178,6 +179,7 @@ let eventId=null,pending=false;
 for(const button of document.querySelectorAll('[data-event]'))button.addEventListener('click',()=>{
   if(pending)return;
   eventId=button.dataset.event;
+  setCountdownTarget(COUNTDOWN_TARGETS[eventId]);
   document.getElementById('eventTitle').textContent=EVENTS[eventId].title;
   document.getElementById('eventTime').textContent='31.12.2026 · '+EVENTS[eventId].time;
   form.reset();dishField.hidden=eventId!=='nye-2027-pre';dishField.disabled=dishField.hidden;feedback.textContent='';submit.disabled=false;submit.textContent='Confirm RSVP';
