@@ -188,14 +188,15 @@ async function ensureNyeTab() {
                     resource: { requests: [{ addSheet: { properties: { title: NYE_TAB } } }] }
                 });
             }
+            const headers = [['Timestamp', 'Event', 'Name', 'Plus Ones', 'Dish', 'Email', 'Who Invited You']];
             const existing = await sheets.spreadsheets.values.get({
-                spreadsheetId: SHEET_ID, range: "'NYE 2027'!A1:E1"
+                spreadsheetId: SHEET_ID, range: "'NYE 2027'!A1:G1"
             });
-            if (!existing.data.values?.length) {
+            if (JSON.stringify(existing.data.values?.[0] || []) !== JSON.stringify(headers[0])) {
                 await sheets.spreadsheets.values.update({
-                    spreadsheetId: SHEET_ID, range: "'NYE 2027'!A1:E1",
+                    spreadsheetId: SHEET_ID, range: "'NYE 2027'!A1:G1",
                     valueInputOption: 'RAW',
-                    resource: { values: [['Timestamp', 'Event', 'Name', 'Plus Ones', 'Dish']] }
+                    resource: { values: headers }
                 });
             }
             nyeTabReady = true;
@@ -204,14 +205,14 @@ async function ensureNyeTab() {
     return nyeTabPromise;
 }
 
-async function addNyeRSVP(eventId, name, plusOnes, dishCategory) {
+async function addNyeRSVP(eventId, name, plusOnes, dishCategory, email, invitedBy) {
     await ensureNyeTab();
     await sheets.spreadsheets.values.append({
         spreadsheetId: SHEET_ID,
-        range: "'NYE 2027'!A:E",
+        range: "'NYE 2027'!A:G",
         valueInputOption: 'RAW',
         insertDataOption: 'INSERT_ROWS',
-        resource: { values: [[new Date().toISOString(), eventId, name, plusOnes, dishCategory || '']] }
+        resource: { values: [[new Date().toISOString(), eventId, name, plusOnes, dishCategory || '', email, invitedBy]] }
     });
 }
 
@@ -231,18 +232,26 @@ app.get('/api/rsvps/:eventId', async (req, res) => {
 // Add RSVP
 app.post('/api/rsvps', async (req, res) => {
     try {
-        const { eventId, name, plusOnes, dishCategory } = req.body || {};
+        const { eventId, name, plusOnes, dishCategory, email, invitedBy } = req.body || {};
 
         if (NYE_EVENTS.has(eventId)) {
             const cleanName = typeof name === 'string' ? name.trim() : '';
+            const cleanEmail = typeof email === 'string' ? email.trim() : '';
+            const cleanInvitedBy = typeof invitedBy === 'string' ? invitedBy.trim() : '';
             const guests = Number(plusOnes ?? 0);
             if (!cleanName || cleanName.length > 120 || !Number.isInteger(guests) || guests < 0 || guests > 20) {
                 return res.status(400).json({ error: 'Invalid name or guest count' });
             }
+            if (!cleanEmail || cleanEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+                return res.status(400).json({ error: 'Invalid email' });
+            }
+            if (!cleanInvitedBy || cleanInvitedBy.length > 120) {
+                return res.status(400).json({ error: 'Please tell us who invited you' });
+            }
             if (eventId === 'nye-2027-pre' && !NYE_DISHES.has(dishCategory)) {
                 return res.status(400).json({ error: 'Select a dish category' });
             }
-            await addNyeRSVP(eventId, cleanName, guests, eventId === 'nye-2027-pre' ? dishCategory : '');
+            await addNyeRSVP(eventId, cleanName, guests, eventId === 'nye-2027-pre' ? dishCategory : '', cleanEmail, cleanInvitedBy);
             return res.json({ success: true, message: 'RSVP added successfully' });
         }
 

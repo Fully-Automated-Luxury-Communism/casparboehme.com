@@ -69,6 +69,7 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 .calendar{background:transparent;color:#fff;margin-top:12px}
 .feedback{color:#ffb4b4;font-size:14px;min-height:1.3em;margin:10px 0 0}
 #confirmation p{line-height:1.5}
+.notice{font-size:12px;line-height:1.5;color:#f0f0f0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);padding:10px 12px;margin:0 0 18px}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:520px){main{padding-left:22px;padding-right:22px}.hero{margin-top:5px}.background{--crop-x:-50%}.lineup{padding:0 0 18px}.arrival{padding:10px 0 0}.arrival-label{margin-bottom:13px}}
 @media(max-height:500px) and (orientation:landscape){main{gap:12px;padding:14px 24px}h1{font-size:54px}.option{padding:10px}.option strong{font-size:30px}}
@@ -119,9 +120,14 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 <button class="close" type="button" id="close" aria-label="Close RSVP">×</button>
 <h2 id="eventTitle"></h2>
 <p class="detail" id="eventTime"></p>
+<p class="notice">Please note: capacity is very limited. Your RSVP is a request — you’ll need to wait for our confirmation before attending.</p>
 <form id="rsvpForm">
 <label for="guestName">Your name</label>
 <input id="guestName" name="name" autocomplete="name" required maxlength="120">
+<label for="email">Email</label>
+<input id="email" name="email" type="email" autocomplete="email" required maxlength="254" autocapitalize="off" spellcheck="false">
+<label for="invitedBy">Who invited you?</label>
+<input id="invitedBy" name="invitedBy" autocomplete="off" required maxlength="120">
 <label for="plusOnes">Additional guests</label>
 <input id="plusOnes" name="plusOnes" type="number" min="0" max="20" step="1" value="0" inputmode="numeric">
 <fieldset class="dish-field" id="dishField" hidden disabled>
@@ -190,17 +196,19 @@ dialog.addEventListener('cancel',e=>{if(pending)e.preventDefault()});
 dialog.addEventListener('close',()=>placeCountdown(false));
 form.addEventListener('submit',async e=>{
   e.preventDefault();if(pending||!eventId)return;
-  const name=document.getElementById('guestName').value.trim(),plusOnes=Number(document.getElementById('plusOnes').value||0);
+  const name=document.getElementById('guestName').value.trim(),email=document.getElementById('email').value.trim(),invitedBy=document.getElementById('invitedBy').value.trim(),plusOnes=Number(document.getElementById('plusOnes').value||0);
   if(!name||!Number.isInteger(plusOnes)||plusOnes<0||plusOnes>20){feedback.textContent='Please enter your name and a valid number of guests.';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){feedback.textContent='Please enter a valid email address.';return}
+  if(!invitedBy){feedback.textContent='Please tell us who invited you.';return}
   const dishCategory=eventId==='nye-2027-pre'?form.querySelector('input[name="dishCategory"]:checked')?.value:null;
   if(eventId==='nye-2027-pre'&&!DISHES[dishCategory]){feedback.textContent='Please select a dish category.';return}
   pending=true;submit.disabled=true;submit.textContent='Confirming…';feedback.textContent='';
   try{
-    const response=await fetch('/api/rsvps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventId,name,plusOnes,...(dishCategory?{dishCategory}:{})})});
+    const response=await fetch('/api/rsvps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventId,name,email,invitedBy,plusOnes,...(dishCategory?{dishCategory}:{})})});
     const result=await response.json();
     if(!response.ok||!result.success)throw Error('RSVP failed');
     const dishText={starter:'a starter',main:'a main dish',dessert:'a dessert'};
-    confirmation.querySelector('p').textContent=dishCategory?"You’re on the list. Thank you for bringing "+dishText[dishCategory]+".":"You’re on the list. See you on New Year’s Eve!";
+    confirmation.querySelector('p').textContent="Thank you — your RSVP has been received."+(dishCategory?" Thank you for bringing "+dishText[dishCategory]+".":"")+" Please wait for our confirmation before attending: capacity is very limited, so your spot is not guaranteed until we confirm by email.";
     form.hidden=true;confirmation.hidden=false;
   }catch(error){feedback.textContent='RSVP could not be confirmed. Please try again.'}
   finally{pending=false;submit.disabled=false;submit.textContent='Confirm RSVP'}
