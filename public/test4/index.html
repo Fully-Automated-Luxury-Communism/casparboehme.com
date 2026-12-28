@@ -45,7 +45,7 @@ h1{font-size:clamp(70px,17vw,160px);font-weight:300;letter-spacing:-.085em;line-
 .options{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.7);border-bottom:1px solid rgba(255,255,255,.7)}
 .runner{position:absolute;left:-15%;top:50%;width:130%;transform:translateY(-50%) rotate(-7deg);overflow:hidden;background:#0a0202;border-top:2px solid #ff2b2b;border-bottom:2px solid #ff2b2b;box-shadow:0 0 22px rgba(255,0,0,.35),inset 0 0 18px rgba(255,0,0,.12);padding:13px 0;z-index:3;cursor:not-allowed;pointer-events:auto}
 .runner::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 2px,rgba(0,0,0,.28) 2px 3px);z-index:2}
-.runner-track{display:flex;width:max-content;animation:runner-scroll 16s linear infinite}
+.runner-track{display:flex;width:max-content;animation:runner-scroll 11s linear infinite}
 .runner-group{display:flex;align-items:center;gap:.75em;padding-right:.75em;white-space:nowrap;font-family:"Oficia Poly","Oficia Mono",sans-serif;font-weight:900;font-size:clamp(14px,3.8vw,19px);line-height:1.1;letter-spacing:.035em;color:#ff2b2b;text-shadow:0 0 4px #ff1414,0 0 11px rgba(255,30,30,.85);font-feature-settings:"ss03" 1}
 @keyframes runner-scroll{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.runner-track{animation:none}}
@@ -122,10 +122,10 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 <div class="options">
 <button class="option" type="button" disabled aria-disabled="true" data-event="nye-2027-pre"><strong>Pre</strong><small>20:00</small></button>
 <button class="option" type="button" disabled aria-disabled="true" data-event="nye-2027-party"><strong>Party</strong><small>23:00 till late</small></button>
-<div class="runner" role="note" aria-label="Guestlist closed! - maxed out capacity - please respect - Guten Rutsch!">
+<div class="runner" role="note" aria-label="Guestlist closed! - maxed out capacity - please respect - no list no entry - Guten Rutsch!">
 <div class="runner-track" aria-hidden="true">
-<div class="runner-group"><span>Guestlist closed!</span><span>-</span><span>maxed out capacity</span><span>-</span><span>please respect</span><span>-</span><span>Guten Rutsch!</span><span>-</span></div>
-<div class="runner-group"><span>Guestlist closed!</span><span>-</span><span>maxed out capacity</span><span>-</span><span>please respect</span><span>-</span><span>Guten Rutsch!</span><span>-</span></div>
+<div class="runner-group"><span>Guestlist closed!</span><span>-</span><span>maxed out capacity</span><span>-</span><span>please respect</span><span>-</span><span>no list no entry</span><span>-</span><span>Guten Rutsch!</span><span>-</span></div>
+<div class="runner-group"><span>Guestlist closed!</span><span>-</span><span>maxed out capacity</span><span>-</span><span>please respect</span><span>-</span><span>no list no entry</span><span>-</span><span>Guten Rutsch!</span><span>-</span></div>
 </div>
 </div>
 </div>
