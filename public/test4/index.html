@@ -42,7 +42,13 @@ h1{font-size:clamp(70px,17vw,160px);font-weight:300;letter-spacing:-.085em;line-
 .lineup-names span{display:block}
 .arrival{width:min(100%,515px);margin-top:0;padding:16px 16px 0;background:rgba(0,0,0,.12);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 .arrival-label{font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 16px}
-.options{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.7);border-bottom:1px solid rgba(255,255,255,.7)}
+.options{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.7);border-bottom:1px solid rgba(255,255,255,.7)}
+.runner{position:absolute;left:-15%;top:50%;width:130%;transform:translateY(-50%) rotate(-7deg);overflow:hidden;background:#0a0202;border-top:2px solid #ff2b2b;border-bottom:2px solid #ff2b2b;box-shadow:0 0 22px rgba(255,0,0,.35),inset 0 0 18px rgba(255,0,0,.12);padding:13px 0;z-index:3;cursor:not-allowed;pointer-events:auto}
+.runner::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 2px,rgba(0,0,0,.28) 2px 3px);z-index:2}
+.runner-track{display:flex;width:max-content;animation:runner-scroll 16s linear infinite}
+.runner-group{display:flex;align-items:center;gap:.75em;padding-right:.75em;white-space:nowrap;font-family:"Oficia Poly","Oficia Mono",sans-serif;font-weight:900;font-size:clamp(14px,3.8vw,19px);line-height:1.1;letter-spacing:.035em;color:#ff2b2b;text-shadow:0 0 4px #ff1414,0 0 11px rgba(255,30,30,.85);font-feature-settings:"ss03" 1}
+@keyframes runner-scroll{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.runner-track{animation:none}}
 .option{border:none;background:transparent;padding:16px 10px 18px;text-align:center;transition:background .18s ease}
 .option+ .option{border-left:1px solid rgba(255,255,255,.55)}
 .option:hover,.option:focus-visible{background:rgba(255,255,255,.14)}
@@ -94,11 +100,6 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 .countdown.in-dialog .countdown-unit:last-child .countdown-value{font-size:clamp(16px,4.5vw,23px)}
 .countdown.in-dialog .countdown-label{font-size:9px}
 
-/* Jenny Holzer style LED banner above the closed RSVP. */
-.holzer{position:relative;width:min(100%,515px);margin:0 0 14px;padding:12px 15px;background:#0a0202;border:1px solid #d31414;box-shadow:0 0 22px rgba(255,0,0,.28),inset 0 0 20px rgba(255,0,0,.10);overflow:hidden;isolation:isolate}
-.holzer::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 2px,rgba(0,0,0,.28) 2px 3px);z-index:2}
-.holzer-track{display:flex;flex-direction:column;gap:4px;font-family:"Oficia Poly","Oficia Mono",sans-serif;font-weight:900;font-size:clamp(15px,3.8vw,20px);line-height:1.14;letter-spacing:.035em;color:#ff2b2b;text-shadow:0 0 4px #ff1414,0 0 11px rgba(255,30,30,.85);text-align:left;font-feature-settings:"ss03" 1}
-.holzer-line{display:block}
 </style>
 </head>
 <body>
@@ -116,19 +117,17 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 <p class="lineup-label">Line up</p>
 <p class="lineup-names"><span>DJ Coconut Boy</span><span>Surprise</span><span>Valentin Mock</span><span>DJ Undercut</span></p>
 </section>
-<section class="holzer" aria-label="Guestlist closed">
-<div class="holzer-track">
-<span class="holzer-line">Guestlist closed!</span>
-<span class="holzer-line">maxed out capacity</span>
-<span class="holzer-line">please respect</span>
-<span class="holzer-line">Guten Rutsch!</span>
-</div>
-</section>
 <section class="arrival" aria-label="RSVP arrival time">
 <p class="arrival-label">RSVP</p>
 <div class="options">
 <button class="option" type="button" disabled aria-disabled="true" data-event="nye-2027-pre"><strong>Pre</strong><small>20:00</small></button>
 <button class="option" type="button" disabled aria-disabled="true" data-event="nye-2027-party"><strong>Party</strong><small>23:00 till late</small></button>
+<div class="runner" role="note" aria-label="Guestlist closed! - maxed out capacity - please respect - Guten Rutsch!">
+<div class="runner-track" aria-hidden="true">
+<div class="runner-group"><span>Guestlist closed!</span><span>-</span><span>maxed out capacity</span><span>-</span><span>please respect</span><span>-</span><span>Guten Rutsch!</span><span>-</span></div>
+<div class="runner-group"><span>Guestlist closed!</span><span>-</span><span>maxed out capacity</span><span>-</span><span>please respect</span><span>-</span><span>Guten Rutsch!</span><span>-</span></div>
+</div>
+</div>
 </div>
 </section>
 </main>
