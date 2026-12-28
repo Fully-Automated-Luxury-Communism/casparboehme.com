@@ -173,6 +173,7 @@ async function getAllRSVPs() {
 const NYE_TAB = 'NYE 2027';
 const NYE_EVENTS = new Set(['nye-2027-pre', 'nye-2027-party']);
 const NYE_DISHES = new Set(['starter', 'main', 'dessert']);
+const NYE_RSVP_OPEN = false;
 let nyeTabPromise;
 let nyeTabReady = false;
 
@@ -235,6 +236,9 @@ app.post('/api/rsvps', async (req, res) => {
         const { eventId, name, plusOnes, dishCategory, email, invitedBy } = req.body || {};
 
         if (NYE_EVENTS.has(eventId)) {
+            if (!NYE_RSVP_OPEN) {
+                return res.status(403).json({ error: 'Guestlist closed' });
+            }
             const cleanName = typeof name === 'string' ? name.trim() : '';
             const cleanEmail = typeof email === 'string' ? email.trim() : '';
             const cleanInvitedBy = typeof invitedBy === 'string' ? invitedBy.trim() : '';

@@ -46,6 +46,8 @@ h1{font-size:clamp(70px,17vw,160px);font-weight:300;letter-spacing:-.085em;line-
 .option{border:none;background:transparent;padding:16px 10px 18px;text-align:center;transition:background .18s ease}
 .option+ .option{border-left:1px solid rgba(255,255,255,.55)}
 .option:hover,.option:focus-visible{background:rgba(255,255,255,.14)}
+.option:disabled{cursor:not-allowed;opacity:.38}
+.option:disabled:hover,.option:disabled:focus-visible{background:transparent}
 .option strong{display:block;font-size:clamp(32px,7vw,50px);font-weight:400;letter-spacing:-.07em;line-height:1.04}
 .option small{display:block;font-size:clamp(12px,3vw,16px);font-weight:400;margin-top:8px}
 dialog{width:min(92vw,450px);max-height:90svh;overflow:auto;overscroll-behavior:contain;color:#fff;background:rgba(15,15,15,.9);border:1px solid rgba(255,255,255,.25);padding:32px;border-radius:0;box-shadow:0 20px 70px #0008}
@@ -91,6 +93,12 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 .countdown.in-dialog .countdown-value{font-size:clamp(19px,5.4vw,28px)}
 .countdown.in-dialog .countdown-unit:last-child .countdown-value{font-size:clamp(16px,4.5vw,23px)}
 .countdown.in-dialog .countdown-label{font-size:9px}
+
+/* Jenny Holzer style LED banner above the closed RSVP. */
+.holzer{position:relative;width:min(100%,515px);margin:0 0 14px;padding:12px 15px;background:#0a0202;border:1px solid #d31414;box-shadow:0 0 22px rgba(255,0,0,.28),inset 0 0 20px rgba(255,0,0,.10);overflow:hidden;isolation:isolate}
+.holzer::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 2px,rgba(0,0,0,.28) 2px 3px);z-index:2}
+.holzer-track{display:flex;flex-direction:column;gap:4px;font-family:"Oficia Poly","Oficia Mono",sans-serif;font-weight:900;font-size:clamp(15px,3.8vw,20px);line-height:1.14;letter-spacing:.035em;color:#ff2b2b;text-shadow:0 0 4px #ff1414,0 0 11px rgba(255,30,30,.85);text-align:left;font-feature-settings:"ss03" 1}
+.holzer-line{display:block}
 </style>
 </head>
 <body>
@@ -108,11 +116,19 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 <p class="lineup-label">Line up</p>
 <p class="lineup-names"><span>DJ Coconut Boy</span><span>Surprise</span><span>Valentin Mock</span><span>DJ Undercut</span></p>
 </section>
+<section class="holzer" aria-label="Guestlist closed">
+<div class="holzer-track">
+<span class="holzer-line">Guestlist closed!</span>
+<span class="holzer-line">maxed out capacity</span>
+<span class="holzer-line">please respect</span>
+<span class="holzer-line">Guten Rutsch!</span>
+</div>
+</section>
 <section class="arrival" aria-label="RSVP arrival time">
 <p class="arrival-label">RSVP</p>
 <div class="options">
-<button class="option" type="button" data-event="nye-2027-pre"><strong>Pre</strong><small>20:00</small></button>
-<button class="option" type="button" data-event="nye-2027-party"><strong>Party</strong><small>23:00 till late</small></button>
+<button class="option" type="button" disabled aria-disabled="true" data-event="nye-2027-pre"><strong>Pre</strong><small>20:00</small></button>
+<button class="option" type="button" disabled aria-disabled="true" data-event="nye-2027-party"><strong>Party</strong><small>23:00 till late</small></button>
 </div>
 </section>
 </main>
@@ -183,7 +199,7 @@ function placeCountdown(inDialog){
 const DISHES={starter:'Starter',main:'Main',dessert:'Dessert'};
 let eventId=null,pending=false;
 for(const button of document.querySelectorAll('[data-event]'))button.addEventListener('click',()=>{
-  if(pending)return;
+  if(pending||button.disabled)return;
   eventId=button.dataset.event;
   setCountdownTarget(COUNTDOWN_TARGETS[eventId]);
   document.getElementById('eventTitle').textContent=EVENTS[eventId].title;
